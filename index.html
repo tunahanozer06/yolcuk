@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yolcuk</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F5F3EE; color: #1A1917; font-size: 15px; line-height: 1.5; }
+
+/* NAV */
+.nav { background: #fff; border-bottom: 1px solid #E8E5DF; padding: 0 16px; position: sticky; top: 0; z-index: 100; }
+.nav-inner { height: 48px; display: flex; align-items: center; justify-content: space-between; max-width: 960px; margin: 0 auto; }
+.logo { font-size: 18px; font-weight: 700; color: #1A1917; letter-spacing: -0.5px; }
+.logo-dot { color: #16A362; }
+.nav-count { font-size: 12px; color: #9A9790; }
+
+/* HERO */
+.hero { background: #fff; border-bottom: 1px solid #E8E5DF; padding: 24px 16px 20px; max-width: 960px; margin: 0 auto; }
+.hero h1 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.5px; margin-bottom: 8px; }
+.hero h1 em { color: #16A362; font-style: italic; }
+.hero p { font-size: 14px; color: #6B6860; line-height: 1.7; }
+
+/* CONTROLS */
+.controls { background: #fff; border-bottom: 1px solid #E8E5DF; padding: 14px 16px; max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+.ctrl-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9A9790; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 13px; padding: 6px 12px; border: 1px solid #D8D5CE; border-radius: 20px; color: #6B6860; background: #fff; cursor: pointer; transition: all 0.15s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.chip:active { transform: scale(0.96); }
+.chip.on { background: #16A362; color: #fff; border-color: #16A362; font-weight: 600; }
+.fchip { border-radius: 6px; }
+.fchip.on { background: #1A1917; color: #fff; border-color: #1A1917; }
+.custom-input { font-size: 13px; padding: 6px 12px; border-radius: 20px; border: 1px solid #D8D5CE; background: #fff; color: #1A1917; outline: none; width: 130px; display: none; font-family: inherit; }
+.custom-input:focus { border-color: #16A362; }
+
+/* RESULTS BAR */
+.results-bar { padding: 10px 16px; font-size: 13px; color: #9A9790; border-bottom: 1px solid #E8E5DF; background: #F5F3EE; max-width: 960px; margin: 0 auto; }
+.results-bar b { color: #6B6860; }
+
+/* TOUR LIST */
+.tour-list { padding: 10px 16px 40px; display: flex; flex-direction: column; gap: 8px; max-width: 960px; margin: 0 auto; }
+
+/* TOUR CARD */
+.tcard { background: #fff; border: 1px solid #E8E5DF; border-radius: 12px; overflow: hidden; transition: border-color 0.15s; }
+.tcard.open { border-color: #16A362; }
+
+.tcard-head { display: flex; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tcard-bar { width: 4px; flex-shrink: 0; border-radius: 12px 0 0 12px; }
+.bar-ege { background: #16A362; }
+.bar-karadeniz { background: #1A6AAD; }
+.bar-ic-anadolu { background: #7A3ABD; }
+.bar-akdeniz { background: #D07818; }
+.bar-marmara { background: #C02828; }
+.bar-dogu { background: #8A5A18; }
+
+.tcard-main { flex: 1; padding: 14px 14px 14px 12px; }
+.tcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.tcard-name { font-size: 15px; font-weight: 700; color: #1A1917; letter-spacing: -0.2px; line-height: 1.3; }
+.tcard-badge { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; margin-top: 2px; }
+.badge-ege { background: #E0F4EC; color: #0F7A44; }
+.badge-karadeniz { background: #E0EEF8; color: #1A4A7A; }
+.badge-ic-anadolu { background: #EEE8F8; color: #5A2A9A; }
+.badge-akdeniz { background: #FAF0E0; color: #A05010; }
+.badge-marmara { background: #FAE8E8; color: #8A1A1A; }
+.badge-dogu { background: #F5EDE0; color: #6A3A08; }
+
+.tcard-stops { font-size: 12px; color: #9A9790; margin-bottom: 8px; }
+.tcard-meta-row { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.tcard-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.tcard-pill { font-size: 10px; padding: 2px 7px; border: 1px solid #E8E5DF; border-radius: 20px; color: #9A9790; }
+.tcard-stats { display: flex; gap: 12px; flex-shrink: 0; }
+.tstat { text-align: right; }
+.tstat-val { font-size: 13px; font-weight: 600; color: #1A1917; display: block; line-height: 1.2; }
+.tstat-key { font-size: 10px; color: #9A9790; }
+.tstat.cost .tstat-val { color: #0F7A44; }
+.chevron { font-size: 10px; color: #9A9790; transition: transform 0.2s; margin-top: 2px; }
+.tcard.open .chevron { transform: rotate(180deg); }
+
+/* DETAIL */
+.tcard-detail { display: none; border-top: 1px solid #E8E5DF; }
+.tcard.open .tcard-detail { display: block; }
+
+.detail-info { padding: 14px 16px; background: #F5F3EE; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; border-bottom: 1px solid #E8E5DF; }
+.di-item { }
+.di-label { font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #9A9790; margin-bottom: 2px; }
+.di-val { font-size: 14px; font-weight: 600; color: #1A1917; }
+.di-val.green { color: #0F7A44; }
+
+.detail-season { padding: 12px 16px; font-size: 13px; color: #6B6860; line-height: 1.65; background: #fff; border-bottom: 1px solid #E8E5DF; }
+.detail-season strong { color: #1A1917; font-weight: 600; display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; color: #9A9790; }
+
+.detail-tabs { display: flex; border-bottom: 1px solid #E8E5DF; background: #fff; padding: 0 16px; }
+.dtab { font-size: 13px; color: #9A9790; padding: 10px 12px 9px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+.dtab:first-child { padding-left: 0; }
+.dtab.on { color: #0F7A44; border-bottom-color: #16A362; font-weight: 600; }
+
+.detail-pane { display: none; }
+.detail-pane.on { display: block; }
+
+/* Day list */
+.day-item { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E8E5DF; background: #fff; align-items: flex-start; }
+.day-item:last-child { border-bottom: none; }
+.day-num { text-align: center; min-width: 36px; }
+.day-num small { font-size: 10px; color: #9A9790; display: block; line-height: 1; }
+.day-num strong { font-size: 22px; font-weight: 300; color: #D8D5CE; line-height: 1; display: block; }
+.day-content { flex: 1; }
+.day-title { font-size: 14px; font-weight: 600; color: #1A1917; margin-bottom: 3px; }
+.day-desc { font-size: 13px; color: #6B6860; line-height: 1.6; }
+
+/* Highlights */
+.hl-item { display: flex; gap: 10px; padding: 11px 16px; border-bottom: 1px solid #E8E5DF; background: #fff; align-items: flex-start; }
+.hl-item:last-child { border-bottom: none; }
+.hl-dot { width: 6px; height: 6px; border-radius: 50%; background: #16A362; margin-top: 6px; flex-shrink: 0; }
+.hl-text { font-size: 13px; color: #6B6860; line-height: 1.6; }
+.hl-text b { color: #1A1917; font-weight: 600; }
+
+/* Tips */
+.tip-item { display: flex; gap: 10px; padding: 11px 16px; border-bottom: 1px solid #E8E5DF; background: #fff; align-items: flex-start; }
+.tip-item:last-child { border-bottom: none; }
+.tip-num { width: 22px; height: 22px; border-radius: 50%; background: #E0F4EC; color: #0F7A44; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.tip-title { font-size: 13px; font-weight: 600; color: #1A1917; margin-bottom: 3px; }
+.tip-body { font-size: 13px; color: #6B6860; line-height: 1.6; }
+
+.empty { padding: 3rem 16px; text-align: center; color: #9A9790; font-size: 14px; }
+
+/* DESKTOP */
+@media (min-width: 640px) {
+  .hero { padding: 32px 24px 28px; }
+  .hero h1 { font-size: 36px; }
+  .controls { padding: 16px 24px; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .ctrl-group { flex-direction: row; align-items: center; gap: 10px; }
+  .tour-list { padding: 12px 24px 60px; }
+  .results-bar { padding: 10px 24px; }
+  .detail-info { grid-template-columns: repeat(3, auto); justify-content: flex-start; gap: 24px; }
+}
+@media (min-width: 960px) {
+  .nav, .hero, .controls, .results-bar, .tour-list { padding-left: 24px; padding-right: 24px; }
+}
+
+.places-section { margin-bottom: 0; }
+.places-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9A9790; padding: 12px 16px 8px; background: #F5F3EE; border-bottom: 1px solid #E8E5DF; border-top: 1px solid #E8E5DF; }
+.place-card { padding: 12px 16px; border-bottom: 1px solid #E8E5DF; background: #fff; }
+.place-card:last-child { border-bottom: none; }
+.place-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; flex-wrap: wrap; }
+.place-name { font-size: 13px; font-weight: 600; color: #1A1917; }
+.place-tur { font-size: 10px; padding: 2px 7px; border-radius: 20px; background: #E0F4EC; color: #0F7A44; font-weight: 600; }
+.place-puan { font-size: 12px; font-weight: 600; color: #D07818; margin-left: auto; }
+.place-adres { font-size: 11px; color: #9A9790; margin-bottom: 4px; }
+.place-yorum { font-size: 12px; color: #6B6860; line-height: 1.6; margin-bottom: 4px; }
+.place-onerilen { font-size: 11px; color: #0F7A44; font-weight: 500; }
+.place-ipucu { font-size: 11px; color: #D07818; font-weight: 500; }
+.place-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+.place-tel { font-size: 11px; color: #185FA5; font-weight: 500; }
+.place-fiyat { font-size: 11px; color: #6B6860; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div style="max-width:960px;margin:0 auto">
+<nav class="nav" style="max-width:none">
+  <div class="nav-inner">
+    <div class="logo">Yolcuk<span class="logo-dot">.</span></div>
+    <div class="nav-count" id="navCount">7 rota</div>
+  </div>
+</nav>
+</div>
+
+<div class="hero">
+  <h1>Aracin var,<br><em>yol seni</em> bekliyor.</h1>
+  <p>Cikmak istedigin sehri sec, rotani filtrele — gün gün hazirlanmis, güncel maliyet verili 7 Türkiye turu.</p>
+</div>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Cikis</span>
+    <div class="chip-row" id="cityChips">
+      <div class="chip on" data-city="Ankara" onclick="setCity(this)">Ankara</div>
+      <div class="chip" data-city="Istanbul" onclick="setCity(this)">Istanbul</div>
+      <div class="chip" data-city="Izmir" onclick="setCity(this)">Izmir</div>
+      <div class="chip" data-city="Bursa" onclick="setCity(this)">Bursa</div>
+      <div class="chip" data-city="Konya" onclick="setCity(this)">Konya</div>
+      <div class="chip" data-city="Antalya" onclick="setCity(this)">Antalya</div>
+      <div class="chip" data-city="Trabzon" onclick="setCity(this)">Trabzon</div>
+      <div class="chip" data-city="Gaziantep" onclick="setCity(this)">Gaziantep</div>
+      <div class="chip" data-city="__other__" onclick="setCity(this)">Diger...</div>
+    </div>
+    <input id="customCity" class="custom-input" placeholder="Sehir..." oninput="customCityInput(this.value)">
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Bolge</span>
+    <div class="chip-row" id="filterChips">
+      <div class="chip fchip on" data-f="all" onclick="setFilter(this)">Tumu</div>
+      <div class="chip fchip" data-f="ege" onclick="setFilter(this)">Ege</div>
+      <div class="chip fchip" data-f="karadeniz" onclick="setFilter(this)">Karadeniz</div>
+      <div class="chip fchip" data-f="akdeniz" onclick="setFilter(this)">Akdeniz</div>
+      <div class="chip fchip" data-f="ic-anadolu" onclick="setFilter(this)">Ic Anadolu</div>
+      <div class="chip fchip" data-f="dogu" onclick="setFilter(this)">Dogu Anadolu</div>
+      <div class="chip fchip" data-f="marmara" onclick="setFilter(this)">Marmara</div>
+    </div>
+  </div>
+</div>
+
+<div class="results-bar" id="resultsBar"></div>
+<div class="tour-list" id="tourList"></div>
+
+<script>
+var city = "Ankara";
+var filter = "all";
+var openId = null;
+
+var tours = [
+  {
+    id: "ege",
+    name: "Guney Ege: Egenin Ote Yuzu",
+    region: "ege",
+    stops: "Afrodisias - Datca - Marmaris - Bodrum",
+    days: 6,
+    pills: ["Deniz", "Antik Kent", "Yuruyus", "Pazar"],
+    km: { Ankara: 1800, Istanbul: 1600, Izmir: 800, Bursa: 1700, Konya: 1500, Antalya: 1200, Trabzon: 2900, Gaziantep: 2100 },
+    cost: { Ankara: 33000, Istanbul: 31000, Izmir: 22000, Bursa: 30000, Konya: 28000, Antalya: 25000, Trabzon: 46000, Gaziantep: 36000 },
+    season: "Mayis sonu veya Haziran ve Eylul en iyi donem. Temmuz-Agustos kalabalik ve pahali.",
+    days_list: [
+      { t: "Cikis - Afrodisias - Datca", d: "Yolda Afrodisias Antik Kenti (Muze Kart ucretsiz). Aksam Datcada ilk deniz." },
+      { t: "Knidos ve Datca", d: "Ege ile Akdenizin bulustugu Knidos. Datca pazari ve Kumluk Plaji." },
+      { t: "Likya Yolu + Marmaris", d: "Ovaciktan Kelebekler Vadisine 12 km yuruyus. Aksam Marmariste gecis." },
+      { t: "Marmaris - Bodrum", d: "Icmeler Koyu molasi. Bodrum Kalesi ve Sualti Muzesi (Muze Kart)." },
+      { t: "Bodrum tam gun", d: "Yalikavak kucuk koylarinda ucretsiz deniz. Aksam Bodrum Mudavim." },
+      { t: "Bodrum - Donus", d: "Erken cikis. Afyonda kaymak + bal molasi." }
+    ],
+    highlights: [
+      { t: "Afrodisias", d: "Ephesostan cok daha sakin - Muze Kart ucretsiz." },
+      { t: "Knidos", d: "Ege ve Akdenizin bulusma noktasi, antik liman kenti." },
+      { t: "Likya Yolu", d: "Turkiyenin en iyi yuruyus parkuru, Oludeniz manzarasi." },
+      { t: "Datca pazari", d: "Badem sutu, kekik bali, yerel zeytinyagi." },
+      { t: "Muze Kart", d: "Afrodisias + Bodrum Kalesi = 1400 TL tasarruf." }
+    ],
+    tips: [
+      { t: "Konaklama", b: "Datca: Veziroglu Apart 4.7 yildiz (+90 252 712 30 22). Marmaris: Nirvana Apart. Bodrum: Emelce Apart." },
+      { t: "Yemek", b: "Datcada Ekrem Ustanin Yeri ve Eski Meyhane. Marmariste Balikcil Balik. Bodrumda Balıkci Armagan." },
+      { t: "Plaj", b: "Datca Kumluk ve Palamutbuku ucretsiz. Yalikavak kucuk koylar ucretsiz. Sezlong tutmak zorunda degilsiniz." }
+    ]
+  },
+  {
+    id: "dogukaradeniz",
+    name: "Dogu Karadeniz: Yesillin Bin Tonu",
+    region: "karadeniz",
+    stops: "Trabzon - Rize - Artvin - Ayder Yaylasi",
+    days: 7,
+    pills: ["Yayla", "Selale", "Cay Bahcesi", "Doga"],
+    km: { Ankara: 2200, Istanbul: 1900, Izmir: 2800, Bursa: 1800, Konya: 2600, Antalya: 3100, Trabzon: 400, Gaziantep: 2800 },
+    cost: { Ankara: 38000, Istanbul: 35000, Izmir: 44000, Bursa: 34000, Konya: 40000, Antalya: 46000, Trabzon: 22000, Gaziantep: 44000 },
+    season: "Temmuz-Agustos en yesil donem. Haziranda ust yaylalar karli olabilir. Eylul guzel ama sislidir.",
+    days_list: [
+      { t: "Cikis - Giresun - Trabzon", d: "Kiyi boyunca sursu. Giresun Adasi molasi. Trabzona varis." },
+      { t: "Trabzon", d: "Sumela Manastiri (Muze Kart). Uzungol. Muhlama ve tereyagi molasi." },
+      { t: "Rize", d: "Cay bahcelerinde surus. Rize Kalesi. Aydere dogru cikis." },
+      { t: "Ayder Yaylasi", d: "Sicak kaplicalar, Kackar manzarasi. Yoresel koy kahvaltisi." },
+      { t: "Firtina Vadisi", d: "Zilkale, Palovit Selalesi yuruyusu. Ortacag tas kopruler." },
+      { t: "Artvin ve Borcka Karagol", d: "Turkuaz Borcka Golu. Artvin Kalesinden vadi manzarasi." },
+      { t: "Artvin - Donus", d: "Amasya kaya mezarlari molasi onerilir." }
+    ],
+    highlights: [
+      { t: "Sumela Manastiri", d: "Daga oyulmus 4. yuzyil manastiri - Muze Kart ucretsiz." },
+      { t: "Ayder Yaylasi", d: "Kackar Daglari eteklerinde kaplica ve yayla keyfi." },
+      { t: "Firtina Deresi", d: "Turkiyenin en guzel rafting vadisi." },
+      { t: "Borcka Karagol", d: "Turkuaz gol, yogun cam ormanlari." },
+      { t: "Yoresel mutfak", d: "Kuymak, muhlama, hamsili pilav." }
+    ],
+    tips: [
+      { t: "Konaklama", b: "Trabzon merkez pansiyonlar uygun. Ayderde yayla evi tercih edin, kahvalti genellikle dahil." },
+      { t: "Dikkat", b: "Ayder yollari yazin cok kalabalik. Sabah erken cikin. Yayla yollarinda sis olabilir." },
+      { t: "Aktivite", b: "Firtina Vasisinde rehberli kano veya rafting mutlaka deneyin." }
+    ]
+  },
+  {
+    id: "kapadokya",
+    name: "Kapadokya: Zamanin Durdugu Yer",
+    region: "ic-anadolu",
+    stops: "Goreme - Derinkuyu - Ihlara - Catalhoyuk - Konya",
+    days: 5,
+    pills: ["Peri Bacalari", "Balon", "Yeralti", "Tarihi"],
+    km: { Ankara: 900, Istanbul: 1400, Izmir: 1700, Bursa: 1500, Konya: 500, Antalya: 1300, Trabzon: 1600, Gaziantep: 1200 },
+    cost: { Ankara: 25000, Istanbul: 28000, Izmir: 31000, Bursa: 27000, Konya: 18000, Antalya: 24000, Trabzon: 30000, Gaziantep: 22000 },
+    season: "Nisan-Mayis ve Eylul-Ekim en ideal. Balon ucuslari icin sabah ruzgarsiz olmali. Kis karli ama dramatik.",
+    days_list: [
+      { t: "Cikis - Goreme", d: "Goreme Acik Hava Muzesi (Muze Kart). Aksam vadi yuruyusu." },
+      { t: "Kapadokya tam gun", d: "Safakta balon (opsiyonel ~150 Euro). Derinkuyu Yeralti Sehri." },
+      { t: "Ihlara Vadisi", d: "14 km kaya kiliseli vadi yuruyusu. Selime Katedrali." },
+      { t: "Catalhoyuk - Konya", d: "MO 7500den kalma Catalhoyuk (UNESCO). Mevlana Muzesi." },
+      { t: "Konya - Donus", d: "Sabah Sille koyu gezisi. Ogleden sonra donus." }
+    ],
+    highlights: [
+      { t: "Goreme Acik Hava Muzesi", d: "10. yuzyil freskli kaya kiliseleri - Muze Kart ucretsiz." },
+      { t: "Derinkuyu", d: "8 katli yeralti sehri, 20.000 kisi kapasiteli." },
+      { t: "Ihlara Vadisi", d: "Hiristiyan manastirlari arasinda 14 km yuruyus." },
+      { t: "Catalhoyuk", d: "Dunyanin ilk sehri - UNESCO Dunya Mirasi." },
+      { t: "Balon turu", d: "Safakta peri bacalari uzerinde - hayat boyu ani." }
+    ],
+    tips: [
+      { t: "Konaklama", b: "Goreme ve Urgupte magara oteller cok populer - erken rezervasyon sart." },
+      { t: "Balon", b: "Iptal politikasi olan firmayı secin. Fiyat: 150-200 Euro kisi basi." },
+      { t: "Muze Kart", b: "Goreme + Derinkuyu + Catalhoyuk tamamen ucretsiz." }
+    ]
+  },
+  {
+    id: "likya",
+    name: "Likya Kiylilari: Antik Denizin Izinde",
+    region: "akdeniz",
+    stops: "Fethiye - Oludeniz - Kas - Kekova - Demre - Antalya",
+    days: 7,
+    pills: ["Likya Yolu", "Koy", "Antik Kent", "Tekne"],
+    km: { Ankara: 1600, Istanbul: 1800, Izmir: 1000, Bursa: 1900, Konya: 1100, Antalya: 500, Trabzon: 2800, Gaziantep: 1800 },
+    cost: { Ankara: 36000, Istanbul: 38000, Izmir: 27000, Bursa: 37000, Konya: 30000, Antalya: 22000, Trabzon: 50000, Gaziantep: 34000 },
+    season: "Haziran ve Eylul ideal. Temmuz-Agustos cok sicak, Likya Yolu yuruyusu tehlikeli.",
+    days_list: [
+      { t: "Cikis - Fethiye", d: "Kayakoy terk edilmis Rum koyu. Fethiye carsisi." },
+      { t: "Oludeniz ve Likya Yolu", d: "Oludeniz Lagunu. Kelebekler Vadisi 12 km yuruyus." },
+      { t: "Patara - Kas", d: "18 km kumsal. Kasa varis, kucuk sokaklar." },
+      { t: "Kas ve Kekova", d: "Batik Sehir tekne turu. Simena Kalesi." },
+      { t: "Demre - Antalya", d: "Noel Baba Kilisesi (Muze Kart). Myra kaya mezarlari." },
+      { t: "Antalya", d: "Kaleici tarihi yarimada. Antalya Muzesi (Muze Kart)." },
+      { t: "Antalya - Donus", d: "Konya uzerinden uzun ama kolay donus." }
+    ],
+    highlights: [
+      { t: "Kekova", d: "Sualti goruleilen antik Likya sehri." },
+      { t: "Patara Plaji", d: "18 km bembeyaz kumsal - Turkiyenin en uzunu." },
+      { t: "Kayakoy", d: "Terk edilmis 1920 donemi Rum koyu." },
+      { t: "Myra", d: "Mukemmel korunmus Likya kaya mezarlari." },
+      { t: "Kas", d: "Kucuk, ozgun, kalabalıksiz." }
+    ],
+    tips: [
+      { t: "Sicak uyarisi", b: "Haziran sonrasi Likya Yolu riskli. Sabah 9dan once cikin, bol su tasiyin." },
+      { t: "Tekne turu", b: "Kekova icin Ucagizdan yerel tekne tutun - Kas turlarin cok daha ucuz." },
+      { t: "Konaklama", b: "Kasta 1-2 gece kalin. Oludenizde apart secenekleri uygun fiyatli." }
+    ]
+  },
+  {
+    id: "batikaradeniz",
+    name: "Bati Karadeniz: Osmanlidan Kiyiya",
+    region: "karadeniz",
+    stops: "Safranbolu - Amasra - Cide - Sinop - Kastamonu",
+    days: 5,
+    pills: ["UNESCO", "Tarihi Ev", "Balıkci Limani", "Kiyi"],
+    km: { Ankara: 1100, Istanbul: 900, Izmir: 1900, Bursa: 800, Konya: 1400, Antalya: 2000, Trabzon: 1100, Gaziantep: 1700 },
+    cost: { Ankara: 22000, Istanbul: 20000, Izmir: 28000, Bursa: 19000, Konya: 24000, Antalya: 30000, Trabzon: 22000, Gaziantep: 28000 },
+    season: "Tum yil uygundur. Ilkbaharda cicekli ormanlar. Eylul-Ekim sonbahar renkleri.",
+    days_list: [
+      { t: "Cikis - Safranbolu", d: "UNESCO Osmanli mirasi. Tarihi carsi, konak muzeleri." },
+      { t: "Safranbolu - Amasra", d: "Turkiyenin en guzel balıkci limanlarindan. Bizans kalesi." },
+      { t: "Amasra - Cide - Sinop", d: "Karadeniz kiyi yolu. Cide tenha kumsallar. Sinop Kalesi." },
+      { t: "Sinop - Kastamonu", d: "Islere gecis. Kastamonu tarihi merkezi, etli ekmek." },
+      { t: "Kastamonu - Donus", d: "Ilgaz Dagi Milli Parki molasi. Donus." }
+    ],
+    highlights: [
+      { t: "Safranbolu", d: "1000 Osmanli evi - UNESCO Dunya Mirasi." },
+      { t: "Amasra", d: "Kucuk, ozgun, kalabalıksiz - Turkiyenin gizli cenneti." },
+      { t: "Sinop", d: "Turkiyenin en kuzey noktasi, kadim liman sehri." },
+      { t: "Kiyi yolu D010", d: "Amasra-Sinop arasi en keyifli sahil suruslerinden." },
+      { t: "Kastamonu mutfagi", d: "Etli ekmek ve Kastamonu sucugu." }
+    ],
+    tips: [
+      { t: "En ucuz rota", b: "Safranbolu pansiyonlari cok uygun. Tum giris ucretleri dusuk." },
+      { t: "Konaklama", b: "Safranbolu'da 1 gece tarihi konakta kalin - kahvalti baska bir deneyim." },
+      { t: "Kiyi yolu", b: "D010'u kullanin, otoyola gitmeyin. Manzara cok guzel." }
+    ]
+  },
+  {
+    id: "doguanadolu",
+    name: "Dogu Anadolu: Ucuz Bucaksiz Plato",
+    region: "dogu",
+    stops: "Erzurum - Kars - Ani - Dogubeyazit - Van",
+    days: 8,
+    pills: ["Tarihi", "Gol", "Plato", "Kale"],
+    km: { Ankara: 2600, Istanbul: 2800, Izmir: 3400, Bursa: 2700, Konya: 2400, Antalya: 3100, Trabzon: 1100, Gaziantep: 1400 },
+    cost: { Ankara: 40000, Istanbul: 42000, Izmir: 48000, Bursa: 41000, Konya: 36000, Antalya: 44000, Trabzon: 26000, Gaziantep: 28000 },
+    season: "Haziran-Eylul en uygun donem. Kis asiri soguk ve yollar kapanabilir.",
+    days_list: [
+      { t: "Cikis - Erzurum", d: "Erzurum Kalesi, cifte minareli medrese." },
+      { t: "Kars ve Ani", d: "10. yuzyil Ermeni baskenti Ani Antik Kenti (UNESCO)." },
+      { t: "Kars - Dogubeyazit", d: "Agri Dagi manzarasi. Ishak Pasa Sarayi (Muze Kart)." },
+      { t: "Dogubeyazit - Van", d: "Van Golu kiyisi. Akdamar Kilisesi tekneyle." },
+      { t: "Van tam gun", d: "Van Kalesi. Van otlu peyniri ve Van kahvaltisi." },
+      { t: "Van - Tatvan - Bitlis", d: "Nemrut Krateri Golu. Bitlis tarihi carsisi." },
+      { t: "Bitlis - Diyarbakir", d: "Diyarbakir surlari (UNESCO). Tarihi carsi." },
+      { t: "Diyarbakir - Donus", d: "Gaziantep uzerinden rahat donus." }
+    ],
+    highlights: [
+      { t: "Ani Antik Kenti", d: "UNESCO - Ortacagda 100.000 nufuslu Ermeni baskenti." },
+      { t: "Ishak Pasa Sarayi", d: "Agri Dagi onunde 18. yuzyil sarayi - Muze Kart ucretsiz." },
+      { t: "Akdamar Kilisesi", d: "Van Golundeki adada 10. yuzyil Ermeni kilisesi." },
+      { t: "Nemrut Krateri Golu", d: "Patlamis volkanda olusan turkuaz gol." },
+      { t: "Van kahvaltisi", d: "Otlu peynir, bal, kaymak - Turkiyenin en zengin kahvaltisi." }
+    ],
+    tips: [
+      { t: "Uzaklik", b: "Trabzon veya Gaziantep cikisli gidilirse cok daha pratik." },
+      { t: "Konaklama", b: "Kars ve Vanda merkez oteller uygun fiyatli ve konforlu." },
+      { t: "Guvenlik", b: "Guzerah buyuk olcude turistik ve guvenlidir. Guncel bilgi icin yerel kaynaklari takip edin." }
+    ]
+  },
+  {
+    id: "trakya",
+    name: "Trakya ve Marmara: Sarap, Tarih, Deniz",
+    region: "marmara",
+    stops: "Edirne - Tekirdag - Gelibolu - Canakkale - Troya - Assos",
+    days: 5,
+    pills: ["Sarap", "Tarihi", "Savas Alani", "Ege Kiyisi"],
+    km: { Ankara: 1600, Istanbul: 500, Izmir: 1100, Bursa: 800, Konya: 2000, Antalya: 2600, Trabzon: 2300, Gaziantep: 2400 },
+    cost: { Ankara: 28000, Istanbul: 18000, Izmir: 22000, Bursa: 16000, Konya: 32000, Antalya: 38000, Trabzon: 42000, Gaziantep: 36000 },
+    season: "Nisan-Haziran ve Eylul-Ekim mukemmel. Temmuz-Agustos Canakkale cok kalabalik.",
+    days_list: [
+      { t: "Cikis - Edirne", d: "Selimiye Camii (UNESCO). Edirne carsisi, ciger ve baklava." },
+      { t: "Edirne - Tekirdag", d: "Trakya baglari. Turkiyenin en iyi sarap bolgesi. Sato ziyareti." },
+      { t: "Tekirdag - Gelibolu", d: "Gelibolu Yarimadasi - Anzak koyu, Canakkale sehitligi." },
+      { t: "Canakkale ve Troya", d: "Troya Antik Kenti (Muze Kart). Canakkale sehir turu." },
+      { t: "Assos - Donus", d: "Antik Assos ve Behramkale koyu. Son kahve." }
+    ],
+    highlights: [
+      { t: "Selimiye Camii", d: "Mimar Sinanin ustalık eseri - UNESCO Dunya Mirasi." },
+      { t: "Trakya baglari", d: "Turkiyenin en kaliteli sarap bolgesi." },
+      { t: "Gelibolu", d: "1. Dunya Savasi sehitlikleri - derin tarihi atmosfer." },
+      { t: "Troya", d: "3000 yillik efsanevi sehir - Muze Kart ucretsiz." },
+      { t: "Assos", d: "Antik Yunan kenti, Ege kiyisi, koy atmosferi." }
+    ],
+    tips: [
+      { t: "Sarap rotasi", b: "Tekirdagda Arcadia, Suvla ve Chamlija satolari. Cogu ucretsiz tadim sunuyor." },
+      { t: "Gelibolu", b: "Anzak Gunu (25 Nisan) olmadan gidin - o hafta fiyatlar artar." },
+      { t: "Istanbuldan", b: "Bu rota Istanbul cikisli icin en avantajlisi - 500 km icinde." }
+    ]
+  }
+];
+
+function getKm(t) {
+  var v = t.km[city];
+  if (v) return v.toLocaleString("tr");
+  var vals = Object.values(t.km);
+  var avg = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
+  return "~" + (Math.round(avg / 100) * 100).toLocaleString("tr");
+}
+
+function getCost(t) {
+  var v = t.cost[city];
+  if (v) return v.toLocaleString("tr");
+  var vals = Object.values(t.cost);
+  var avg = vals.reduce(function(a, b) { return a + b; }, 0) / vals.length;
+  return "~" + (Math.round(avg / 1000) * 1000).toLocaleString("tr");
+}
+
+function setCity(el) {
+  document.querySelectorAll("#cityChips .chip").forEach(function(c) { c.classList.remove("on"); });
+  el.classList.add("on");
+  var ci = document.getElementById("customCity");
+  if (el.dataset.city === "__other__") {
+    ci.style.display = "block";
+    city = ci.value || "Diger";
+  } else {
+    ci.style.display = "none";
+    city = el.dataset.city;
+  }
+  render();
+}
+
+function customCityInput(v) {
+  city = v || "Diger";
+  render();
+}
+
+function setFilter(el) {
+  document.querySelectorAll("#filterChips .chip").forEach(function(c) { c.classList.remove("on"); });
+  el.classList.add("on");
+  filter = el.dataset.f;
+  render();
+}
+
+function toggleCard(id) {
+  openId = openId === id ? null : id;
+  render();
+}
+
+function switchTab(id, tab, e) {
+  e.stopPropagation();
+  var card = document.getElementById("card-" + id);
+  card.querySelectorAll(".dtab").forEach(function(t) { t.classList.remove("on"); });
+  card.querySelectorAll(".detail-pane").forEach(function(p) { p.classList.remove("on"); });
+  card.querySelector("[data-tab='" + tab + "']").classList.add("on");
+  card.querySelector(".pane-" + tab).classList.add("on");
+}
+
+function render() {
+  var list = tours.filter(function(t) {
+    return filter === "all" || t.region === filter;
+  });
+
+  document.getElementById("navCount").textContent = list.length + " rota";
+  document.getElementById("resultsBar").innerHTML = "<b>" + list.length + " rota</b> listeleniyor &middot; Cikis: <b>" + city + "</b>";
+
+  if (!list.length) {
+    document.getElementById("tourList").innerHTML = '<div class="empty">Bu filtreye uygun rota bulunamadi.</div>';
+    return;
+  }
+
+  var html = "";
+  list.forEach(function(t) {
+    var open = openId === t.id;
+    var detail = "";
+
+    if (open) {
+      var daysHtml = t.days_list.map(function(d, i) {
+        return '<div class="day-item">'
+          + '<div class="day-num"><small>Gun</small><strong>' + (i + 1) + '</strong></div>'
+          + '<div class="day-content"><div class="day-title">' + d.t + '</div><div class="day-desc">' + d.d + '</div></div>'
+          + '</div>';
+      }).join("");
+
+      var hlHtml = t.highlights.map(function(h) {
+        return '<div class="hl-item"><div class="hl-dot"></div><div class="hl-text"><b>' + h.t + '</b> &mdash; ' + h.d + '</div></div>';
+      }).join("");
+
+      var tipsHtml = t.tips.map(function(tp, i) {
+        return '<div class="tip-item"><div class="tip-num">' + (i + 1) + '</div><div><div class="tip-title">' + tp.t + '</div><div class="tip-body">' + tp.b + '</div></div></div>';
+      }).join("");
+
+      detail = '<div class="tcard-detail">'
+        + '<div class="detail-info">'
+        + '<div class="di-item"><div class="di-label">Sure</div><div class="di-val">' + t.days + ' gun</div></div>'
+        + '<div class="di-item"><div class="di-label">Mesafe</div><div class="di-val">~' + getKm(t) + ' km</div></div>'
+        + '<div class="di-item"><div class="di-label">Maliyet</div><div class="di-val green">~' + getCost(t) + ' TL</div></div>'
+        + '</div>'
+        + '<div class="detail-season"><strong>En iyi mevsim</strong>' + t.season + '</div>'
+        + '<div class="detail-tabs" id="card-' + t.id + '">'
+        + '<div class="dtab on" data-tab="days" onclick="switchTab(\'' + t.id + '\', \'days\', event)">Gun gun</div>'
+        + '<div class="dtab" data-tab="hl" onclick="switchTab(\'' + t.id + '\', \'hl\', event)">One cikanlar</div>'
+        + '<div class="dtab" data-tab="tips" onclick="switchTab(\'' + t.id + '\', \'tips\', event)">Ipuclari</div>'
+        + '<div class="dtab" data-tab="mekan" onclick="switchTab(\'' + t.id + '\', \'mekan\', event)">Mekanlar</div>'
+        + '</div>'
+        + '<div class="detail-pane pane-days on">' + daysHtml + '</div>'
+        + '<div class="detail-pane pane-hl">' + hlHtml + '</div>'
+        + '<div class="detail-pane pane-tips">' + tipsHtml + '</div>'
+        + '<div class="detail-pane pane-mekan">' + renderPlaces(t.id) + '</div>'
+        + '</div>';
+    }
+
+    var pillsHtml = t.pills.map(function(p) { return '<span class="tcard-pill">' + p + '</span>'; }).join("");
+
+    html += '<div class="tcard' + (open ? ' open' : '') + '">'
+      + '<div class="tcard-head" onclick="toggleCard(\'' + t.id + '\')">'
+      + '<div class="tcard-bar bar-' + t.region + '"></div>'
+      + '<div class="tcard-main">'
+      + '<div class="tcard-top">'
+      + '<div class="tcard-name">' + t.name + '</div>'
+      + '<span class="tcard-badge badge-' + t.region + '">' + t.region + '</span>'
+      + '</div>'
+      + '<div class="tcard-stops">' + t.stops + '</div>'
+      + '<div class="tcard-meta-row">'
+      + '<div class="tcard-pills">' + pillsHtml + '</div>'
+      + '<div class="tcard-stats">'
+      + '<div class="tstat"><span class="tstat-val">' + t.days + 'g</span><span class="tstat-key">sure</span></div>'
+      + '<div class="tstat"><span class="tstat-val">~' + getKm(t) + '</span><span class="tstat-key">km</span></div>'
+      + '<div class="tstat cost"><span class="tstat-val">~' + getCost(t) + '</span><span class="tstat-key">TL</span></div>'
+      + '<div class="chevron">&#9660;</div>'
+      + '</div>'
+      + '</div>'
+      + '</div>'
+      + '</div>'
+      + detail
+      + '</div>';
+  });
+
+  document.getElementById("tourList").innerHTML = html;
+}
+
+render();
+
+var PLACES = {"ege": {"konaklama": [{"isim": "Veziroglu Apart", "puan": "4.7", "adres": "Ataturk Cd. No:47, Datca", "tel": "+90 252 712 30 22", "yorum": "Deniz manzarali, merkeze sifir, temiz odalar. Sahip ilgili.", "fiyat": "~1.500 TL/gece"}, {"isim": "Fora Apart Hotel", "puan": "4.3", "adres": "Datca merkezi, deniz manzarali", "tel": "+90 252 712 48 00", "yorum": "Nefes kesen deniz manzarasi, mutfakli genis odalar.", "fiyat": "~2.000 TL/gece"}, {"isim": "Denge Pansiyon Datca", "puan": "4.7", "adres": "Ambarci Cd. No:15, Datca", "tel": "+90 554 503 26 63", "yorum": "Ozenli host Omer, merkeze 3 dk yurume, cok uygun.", "fiyat": "~800 TL/gece"}, {"isim": "Nirvana Apart Marmaris", "puan": "4.1", "adres": "Kemerlati 91. Sk., Marmaris", "tel": "+90 535 762 02 62", "yorum": "Marinaya 5 dk, mutfakli, temiz. 3 yildir gelen misafirler var.", "fiyat": "~2.000 TL/gece"}, {"isim": "Emelce Apart Bodrum", "puan": "4.1", "adres": "Eskicesme, Bodrum", "tel": "+90 252 316 12 92", "yorum": "Merkeze yakin, temiz. Not: Sali kapali, onceden arayın.", "fiyat": "~2.500 TL/gece"}], "yemek": [{"isim": "Omer Usta Datca", "puan": "4.7", "tur": "Ev yemegi", "adres": "Ataturk Cd. No:86, Datca", "yorum": "Gercek ev yemegi, ucretsiz cay, sahip Omer bey misafirsever.", "onerilen": "Mercimek corbasi, kofte"}, {"isim": "Lara Meyhanesi", "puan": "4.7", "tur": "Meyhane/Balik", "adres": "Ambarci Cd. No:11/B, Datca", "yorum": "Bougainvillea altinda bahce masalari, taze balik, ozel mezeler.", "onerilen": "Gunluk mezeler, begendi ahtapot"}, {"isim": "Eski Meyhane", "puan": "4.5", "tur": "Meyhane", "adres": "70. Sk. No:1/B, Datca", "yorum": "Aile isletmesi, nar agaci altinda, turistik tuzaktan uzak.", "onerilen": "Atom, pacanga, kalamar"}, {"isim": "Iskandil Balik", "puan": "4.6", "tur": "Balik", "adres": "Iskele, Vatan Cd., Datca", "yorum": "Fix menu, gunluk taze balik, kendi iciginizi getirebilirsiniz.", "onerilen": "Fix menu — rezervasyon sart"}, {"isim": "Felix Beach Marmaris", "puan": "4.7", "tur": "Sahil restoran", "adres": "Uzunyali, Marmaris", "yorum": "Plaj kenarinda, muhtesem atmosfer, uc kez gelen misafir yorumlari.", "onerilen": "Taze deniz urunu, aksam canli muzik"}, {"isim": "Linam Restaurant Bodrum", "puan": "4.9", "tur": "Balik/Marina", "adres": "Neyzen Tevfik Cd., Bodrum", "yorum": "Bodrum marina karsisi, ikram kulturu, 4.9 ile en yuksek puanli.", "onerilen": "Levrek izgara, kalamari, ev serabı"}], "gezilecek": [{"isim": "Afrodisias Antik Kenti", "tur": "Tarihi", "bilgi": "Muze Kart ucretsiz. Ephesos'tan daha sakin, stadyum ve agora muhtesem.", "ipucu": "Sabah 9'dan once girin"}, {"isim": "Knidos Antik Kenti", "tur": "Tarihi", "bilgi": "Ege-Akdeniz bulusma noktasi. Giris 2x5 Euro, Muze Kart gecmez.", "ipucu": "Gunbatimı burada izleyin"}, {"isim": "Likya Yolu (Ovacik-Kelebekler)", "tur": "Yuruyus", "bilgi": "12 km gidis-donus, 4-5 saat, Oludeniz manzarasi.", "ipucu": "Sabah 07:30'dan once baslayin, su goturun"}, {"isim": "Bodrum Kalesi + Sualti Muzesi", "tur": "Tarihi", "bilgi": "Muze Kart ucretsiz. Turkiye'nin en ozgun muzelerinden biri.", "ipucu": "Aksam 18:00'de kapanıyor"}, {"isim": "Datca Kumluk Plaji", "tur": "Plaj", "bilgi": "Merkeze sifir, ucretsiz, kristal su. Sezlong sart degil.", "ipucu": "Sabah erken kalabalik olmaz"}, {"isim": "Yalikavak Kucuk Koylar", "tur": "Plaj", "bilgi": "Bodrum merkezine gore sakin, ucretsiz kayalik koylar.", "ipucu": "Marinanin ilerisine gidin"}]}, "dogukaradeniz": {"konaklama": [{"isim": "Perla Blanca Hotel", "puan": "4.4", "adres": "Bestas, Trabzon merkez", "tel": "+90 530 267 20 61", "yorum": "Sehir manzarali, temiz odalar, personel cok ilgili.", "fiyat": "~1.800 TL/gece"}, {"isim": "Feza Otel Trabzon", "puan": "4.0", "adres": "Iskenderpasa, Trabzon", "tel": "+90 546 885 69 09", "yorum": "Butce dostu, temiz, merkeze yakin. Otoyol gurultusu olabilir.", "fiyat": "~1.200 TL/gece"}, {"isim": "Ayder Yayla Evi", "puan": "4.5+", "adres": "Ayder Yaylasi, Camlıhemsin, Rize", "tel": "Yerel araciliklarla", "yorum": "Kahvalti dahil yayla evi, sifir doga ortami, kaplica yakini.", "fiyat": "~2.000 TL/gece (kahvalti dahil)"}], "yemek": [{"isim": "Ganita Restaurant", "puan": "4.6", "tur": "Deniz urunu", "adres": "Iskenderpasa sahili, Trabzon", "yorum": "Deniz kenarinda, taze deniz urunu. Trabzon'daki en iyi restoranlardan.", "onerilen": "Kagita deniz mahsulleri, balik burger"}, {"isim": "Berweuli Cafe", "puan": "4.7", "tur": "Yerel/Otantik", "adres": "Sarayatik Camii Sk., Trabzon", "yorum": "Cam tavanli bahce, Trabzon lezzetleri, vejeteryan secenekler var.", "onerilen": "Yogurt corbasi, irmik halvasi"}, {"isim": "Muzeyyen Restaurant", "puan": "4.7", "tur": "Meyhane/Meze", "adres": "Forum AVM yani, Trabzon", "yorum": "Trabzon meyhane kulturu, cok cesitli meze, canli muzik hafta sonu.", "onerilen": "Meze tabagi, raki sofrasi"}, {"isim": "Ayder koy kafeleri", "puan": "4.5+", "tur": "Yerel yayla", "adres": "Ayder Yaylasi", "yorum": "Muhlama, kuymak, tereyagli misir ekmegi. Yayla atmosferi.", "onerilen": "Muhlama, tereyagli ekmek, ayran"}], "gezilecek": [{"isim": "Sumela Manastiri", "tur": "Tarihi", "bilgi": "Daga oyulmus 4. yuzyil manastiri. Muze Kart ucretsiz.", "ipucu": "Sabah 8'de girin, sis guzel goruntu verir"}, {"isim": "Uzungol", "tur": "Doga", "bilgi": "Dag golu, fotografcilarin gozdeleri.", "ipucu": "Hafta ici tercih edin, hafta sonu cok kalabalik"}, {"isim": "Ayder Kaplicalari", "tur": "Termal", "bilgi": "Sicak kaplica, Kackar daglari manzarasi.", "ipucu": "Sabah erken saatlerde kalabalik az"}, {"isim": "Palovit Selalesi", "tur": "Doga", "bilgi": "Firtina Vadisi icinde, 60 m yuksekliginde selale, 2 saat yuruyus.", "ipucu": "Treking ayakkabisi sart"}, {"isim": "Borcka Karagol", "tur": "Doga", "bilgi": "Turkuaz renkli volkanik gol, yogun cam ormanlari.", "ipucu": "Artvin'den 1 saatlik sapma, kesinlikle deger"}]}, "kapadokya": {"konaklama": [{"isim": "Volare Stone Hotel", "puan": "4.8", "adres": "Avcilar Mah., Goreme", "tel": "+90 532 379 50 90", "yorum": "Muhtesem tas odalar, olagan ustu servis, kahvalti dahil.", "fiyat": "~3.000 TL/gece"}, {"isim": "Homestay Cave Hostel", "puan": "4.7", "adres": "Iceridere Sk., Goreme", "tel": "Google'dan ara", "yorum": "Butce dostu magara hostel, aile atmosferi, balon manzarali teras.", "fiyat": "~800 TL/kisi/gece"}, {"isim": "TURAN Cappadocia Cave", "puan": "4.3", "adres": "Muze Cd., Goreme", "tel": "+90 533 134 50 75", "yorum": "Tas odalar, bol kahvalti, 360 derece manzara, kopek Lucky.", "fiyat": "~2.000 TL/gece"}], "yemek": [{"isim": "Apetito Restaurant", "puan": "4.8", "tur": "Yerel/Kapadokya", "adres": "Ahmet Refik Cd., Urgup", "yorum": "Kadin isletmesi, otantik Kapadokya yemekleri, testi kebabi.", "onerilen": "Testi kebabi, kiraz dolma — rezervasyon onerilir"}, {"isim": "Momento Cappadocia", "puan": "4.9", "tur": "Magara restoran", "adres": "Tevfik Fikret Cd., Urgup", "yorum": "Magara icinde romantik aksamlar, benzersiz atmosfer.", "onerilen": "Sac kavurma, ates tas pismesi tavas"}, {"isim": "Antepli Hanimin Yeri", "puan": "4.9", "tur": "Ev yemegi/Gaziantep", "adres": "Gulluce Cd., Urgup", "yorum": "Sadece Pazartesi-Sali acik! Antep ev lezzetleri, konukseverlik zirve.", "onerilen": "Katmer, baklava, cigerli lahmacun"}], "gezilecek": [{"isim": "Goreme Acik Hava Muzesi", "tur": "Tarihi", "bilgi": "10. yuzyil freskli kaya kiliseleri. Muze Kart ucretsiz.", "ipucu": "Sabah ilk giren olmaya calisin, erken kapanır"}, {"isim": "Derinkuyu Yeralti Sehri", "tur": "Tarihi", "bilgi": "8 katli yeralti sehri. Muze Kart ucretsiz.", "ipucu": "Dar yollar var, klostrofobik olanlar dikkat etsin"}, {"isim": "Ihlara Vadisi", "tur": "Doga/Tarihi", "bilgi": "14 km kaya kiliseli vadi. Tam yuruyus 5-6 saat.", "ipucu": "Su ve atistirmalik goturun, gece kalmak mumkun"}, {"isim": "Balon Turu", "tur": "Aktivite", "bilgi": "Safakta 1 saat, 150-200 Euro/kisi. Onceden rezervasyon.", "ipucu": "Iptal politikasi olan firma secin"}, {"isim": "Guvercinlik Vadisi", "tur": "Doga", "bilgi": "Ucretsiz, yuruyuse uygun peri bacalari arasinda.", "ipucu": "Gunbatimini burada izleyin"}, {"isim": "Catalhoyuk (UNESCO)", "tur": "Tarihi", "bilgi": "MO 7500'den kalma, dunyanin ilk sehri. Muze Kart gecerli.", "ipucu": "Konya'ya gecerken yol ustu"}]}, "likya": {"konaklama": [{"isim": "Fethiye merkezi apart (genel)", "puan": "4.0+", "adres": "Fethiye merkezi", "tel": "Google Maps veya Tatilsepeti", "yorum": "Oludeniz'e yakin aparts uygun fiyatli, mutfakli.", "fiyat": "~1.500 TL/gece"}, {"isim": "Kas merkezi pansiyon (genel)", "puan": "4.3+", "adres": "Kas merkezi, Antalya", "tel": "Yerel rezervasyon", "yorum": "Kucuk kasabada her seye yurume mesafesinde pansiyonlar.", "fiyat": "~2.000 TL/gece"}, {"isim": "Kaleiçi pansiyon Antalya (genel)", "puan": "4.5+", "adres": "Kaleiçi, Antalya", "tel": "Google Maps", "yorum": "Tarihi yarimada icinde, her yere yuruyerek.", "fiyat": "~2.500 TL/gece"}], "yemek": [{"isim": "Fethiye balik hali lokantalari", "puan": "4.3+", "tur": "Balik", "adres": "Fethiye balik hali", "yorum": "Balik hali yanindaki lokantalar taze ve uygun fiyatli.", "onerilen": "Gunluk taze balik, meze"}, {"isim": "Kas esnaf lokantalari", "puan": "4.5+", "tur": "Yerel/Akdeniz", "adres": "Kas merkezi", "yorum": "Kucuk esnaf lokantalari, turiste gore fiyat yok.", "onerilen": "Taze balik, meze, Kas patlicani"}, {"isim": "Kekova Ucagiz koy kahvaltisi", "puan": "4.4+", "tur": "Kahvalti/Yerel", "adres": "Ucagiz koyu", "yorum": "Tekne turunu beklerken ev yapimi gozleme ve cay.", "onerilen": "Gozleme, peynirli borek, taze cay"}], "gezilecek": [{"isim": "Oludeniz Lagunu", "tur": "Plaj", "bilgi": "Dunyanin en guzel lagunlarindan. Giris 300 TL.", "ipucu": "Sabah erken gidin, kalabalik az olur"}, {"isim": "Kelebekler Vadisi", "tur": "Doga/Yuruyus", "bilgi": "Tekne veya 12 km Likya Yolu ile ulasılır.", "ipucu": "Yuruyus icin sabah 8'den once baslayin"}, {"isim": "Patara Plaji ve Antik Kenti", "tur": "Plaj/Tarihi", "bilgi": "18 km kumsal, caretta caretta yuvasi. Giris ucretli.", "ipucu": "Ogle sonrasi ruzgar guclenebilir"}, {"isim": "Kekova Batik Sehir", "tur": "Tarihi/Tekne", "bilgi": "Ucagiz koyunden yerel tekne, Kasdan cok ucuz.", "ipucu": "Sabah 9 tekneleri en idealdir"}, {"isim": "Myra Kaya Mezarlari", "tur": "Tarihi", "bilgi": "Muhtesem korunmus Likya mezarlari, Roma tiyatrosu.", "ipucu": "Noel Baba Kilisesi ile birlestirin"}, {"isim": "Kayakoy Hayalet Koyu", "tur": "Tarihi", "bilgi": "1920'den terk edilmis Rum koyu, atmosfer essiz.", "ipucu": "Sabah erken veya aksam serin saatlerde"}]}, "batikaradeniz": {"konaklama": [{"isim": "Safranbolu tarihi konak (genel)", "puan": "4.5+", "adres": "Safranbolu Carsi Mahallesi", "tel": "safranbolu.com veya yerel", "yorum": "Osmanli konak atmosferinde geceleme, kahvalti dahil.", "fiyat": "~2.500 TL/gece"}, {"isim": "Amasra pansiyon (genel)", "puan": "4.3+", "adres": "Amasra merkezi, Bartin", "tel": "Yerel rezervasyon", "yorum": "Kucuk sahil kasabasinda, sahile yakin pansiyonlar.", "fiyat": "~1.200 TL/gece"}, {"isim": "Sinop merkezi otel (genel)", "puan": "4.0+", "adres": "Sinop merkezi", "tel": "Google Maps", "yorum": "Kale yakininda, tarihi sehir icinde konaklama.", "fiyat": "~1.500 TL/gece"}], "yemek": [{"isim": "Amasra iskele balikci", "puan": "4.5+", "tur": "Balik/Sahil", "adres": "Amasra iskele", "yorum": "Karadeniz balkigi, taze istavrit ve hamsi, iskele manzarali.", "onerilen": "Istavrit tava, hamsi pilav"}, {"isim": "Kastamonu etli ekmek (genel)", "puan": "4.6+", "tur": "Yerel", "adres": "Kastamonu merkezi", "yorum": "Kastamonu etli ekmegi Turkiye'nin en iyilerinden.", "onerilen": "Etli ekmek, Kastamonu sucugu"}, {"isim": "Sinop balik ve meze (genel)", "puan": "4.3+", "tur": "Balik/Yerel", "adres": "Sinop carsi", "yorum": "Turistik olmayan merkez lokantalar cok ucuz ve lezzetli.", "onerilen": "Taze Karadeniz baligi, midye"}], "gezilecek": [{"isim": "Safranbolu Carsi Mahallesi", "tur": "Tarihi/UNESCO", "bilgi": "1000+ Osmanli evi, UNESCO mirasi.", "ipucu": "Sabah erken gezdikten sonra konakta kahvalti guzel"}, {"isim": "Amasra Kalesi", "tur": "Tarihi", "bilgi": "Bizans surlar, guzel deniz manzarasi, fotograf cennet.", "ipucu": "Gunbatimini kale uzerinden izleyin"}, {"isim": "Sinop Kalesi", "tur": "Tarihi", "bilgi": "Turkiye'nin en kuzeyinde, denizle cevrili antik kale.", "ipucu": "Sahil yuruyusu ile beraber yapin"}, {"isim": "Karadeniz Kiyi Yolu D010", "tur": "Surus/Manzara", "bilgi": "Amasra-Sinop arasi sahil yolu, otoyoldan ustun manzara.", "ipucu": "Sabah sisi guzel goruntu saglar"}, {"isim": "Ilgaz Dagi Milli Parki", "tur": "Doga", "bilgi": "Kastamonu donusunde daga sapin, cok guzel orman.", "ipucu": "Yazin bile serin, piknik alani var"}]}, "doguanadolu": {"konaklama": [{"isim": "Kars merkezi otel (genel)", "puan": "4.2+", "adres": "Kars merkezi", "tel": "Google Maps", "yorum": "Kars soguguna karsi iyi isitmali oteller, merkeze yakin.", "fiyat": "~1.500 TL/gece"}, {"isim": "Van merkezi otel (genel)", "puan": "4.3+", "adres": "Van merkezi", "tel": "Google Maps", "yorum": "Van Golu manzarali oteller var, erken rezervasyon onerilir.", "fiyat": "~2.000 TL/gece"}, {"isim": "Dogubeyazit pansiyon (genel)", "puan": "4.0+", "adres": "Dogubeyazit, Agri", "tel": "Yerel rezervasyon", "yorum": "Kucuk kasabada uygun pansiyonlar, Agri Daği manzarali.", "fiyat": "~1.000 TL/gece"}], "yemek": [{"isim": "Van kahvaltisi (genel)", "puan": "4.7+", "tur": "Kahvalti", "adres": "Van merkezi", "yorum": "Turkiye'nin en zengin kahvaltisi, 30+ cesit, otlu peynir sart.", "onerilen": "Otlu peynir, bal, kaymak, kavut"}, {"isim": "Erzurum cag kebabi (genel)", "puan": "4.6+", "tur": "Kebap", "adres": "Erzurum merkezi", "yorum": "Cag kebabi Erzurum'a ozgu, kuzu etinden yapilir.", "onerilen": "Cag kebabi, soguk sutlac"}, {"isim": "Kars kazi lokanta (genel)", "puan": "4.4+", "tur": "Yerel", "adres": "Kars merkezi", "yorum": "Kafkas mutfagi etkileri, kaz yemekleri, Kars kazi ozel.", "onerilen": "Kars kazi, yoresel corbalar"}], "gezilecek": [{"isim": "Ani Antik Kenti", "tur": "Tarihi/UNESCO", "bilgi": "Ortacag'da 100.000 nufuslu Ermeni baskenti. Muze Kart.", "ipucu": "Arpa Cayi kanyonu kenarina kadar yururun"}, {"isim": "Ishak Pasa Sarayi", "tur": "Tarihi", "bilgi": "Agri Dagi onunde 18. yuzyil sarayi. Muze Kart ucretsiz.", "ipucu": "Gunbatiminde Agri Dagi rengi muhtesem"}, {"isim": "Akdamar Kilisesi", "tur": "Tarihi/Tekne", "bilgi": "Van Golu'ndeki adada 10. yuzyil Ermeni kilisesi. Tekne sart.", "ipucu": "Sabah tekneleri daha ucuz"}, {"isim": "Nemrut Krateri Golu", "tur": "Doga", "bilgi": "Patlamis volkanda turkuaz gol, Tatvan yanında.", "ipucu": "Tatvan'dan 30 dk, kesinlikle deger"}, {"isim": "Van Golu Sahil Yolu", "tur": "Doga", "bilgi": "Dunyanin en buyuk soda golu, muhtemsem sahili.", "ipucu": "Ercis yonune giderseniz daha serin koylar var"}]}, "trakya": {"konaklama": [{"isim": "Edirne merkezi otel (genel)", "puan": "4.3+", "adres": "Edirne merkezi", "tel": "Google Maps", "yorum": "Selimiye Camii yaninda pansiyonlar, uygun ve cok merkezi.", "fiyat": "~1.200 TL/gece"}, {"isim": "Canakkale pansiyon (genel)", "puan": "4.4+", "adres": "Canakkale merkezi", "tel": "Google Maps", "yorum": "Bogaz kenarinda, feribota yakin, uygun fiyatli.", "fiyat": "~1.500 TL/gece"}, {"isim": "Assos Behramkale konak (genel)", "puan": "4.6+", "adres": "Behramkale koyu, Canakkale", "tel": "Yerel rezervasyon", "yorum": "Antik taslarin arasinda butik konak, Ege kiyisi manzarali.", "fiyat": "~2.000 TL/gece"}], "yemek": [{"isim": "Edirne tava ciger (genel)", "puan": "4.7+", "tur": "Yerel", "adres": "Edirne carsi", "yorum": "Edirne tava cigeri Turkiye'nin en meshuru. Mutlaka deneyin.", "onerilen": "Tava ciger, baklava"}, {"isim": "Trakya sarap tadimi (genel)", "puan": "4.5+", "tur": "Sarap/Kultur", "adres": "Tekirdag, Trakya", "yorum": "Arcadia, Suvla, Chamlija satolarindan ucretsiz tadim.", "onerilen": "Kabarnet Sauvignon, Merlot, beyaz sarap"}, {"isim": "Canakkale balik (genel)", "puan": "4.4+", "tur": "Balik", "adres": "Canakkale iskele", "yorum": "Bogaz manzarasinda taze balik, nakliye gemileri arka planda.", "onerilen": "Taze Canakkale baligi, midye"}], "gezilecek": [{"isim": "Selimiye Camii", "tur": "Tarihi/UNESCO", "bilgi": "Mimar Sinan'in ustalık eseri, UNESCO. Muze Kart gecerli.", "ipucu": "Sabah namazi saatinde dis fotograflar muhtesem"}, {"isim": "Gelibolu Savasi Sehitlikleri", "tur": "Tarihi", "bilgi": "1. Dunya Savasi alanlari. Muze Kart gecerli.", "ipucu": "Tur rehberi kiralayın, anlamlı hale getirir"}, {"isim": "Trakya Bag Turizmi", "tur": "Kultur", "bilgi": "Tekirdag civarinda Arcadia, Suvla, Chamlija satolari.", "ipucu": "Hafta ici daha rahat, rezervasyon onerilir"}, {"isim": "Troya Antik Kenti", "tur": "Tarihi", "bilgi": "3000 yillik efsanevi sehir. Muze Kart ucretsiz.", "ipucu": "Troya Muzesi cok iyi, vakit alin"}, {"isim": "Assos Antik Kenti", "tur": "Tarihi/Doga", "bilgi": "Antik Yunan kenti, Ege koyunda kucuk iskele.", "ipucu": "Son gece Assos'ta kalmak rotanın tacı"}]}};
+
+function renderPlaces(tourId) {
+    var p = PLACES[tourId];
+    if (!p) return '';
+    var html = '';
+    
+    // Konaklama
+    html += '<div class="places-section">';
+    html += '<div class="places-title">Nerede Kalinir</div>';
+    html += p.konaklama.map(function(k) {
+        return '<div class="place-card">'
+            + '<div class="place-card-top">'
+            + '<span class="place-name">' + k.isim + '</span>'
+            + '<span class="place-puan">' + k.puan + '</span>'
+            + '</div>'
+            + '<div class="place-adres">' + k.adres + '</div>'
+            + '<div class="place-yorum">' + k.yorum + '</div>'
+            + '<div class="place-meta">'
+            + (k.tel !== 'Yerel araciliklarla' && k.tel !== 'Yerel rezervasyon' && k.tel !== 'Google Maps' && k.tel !== 'Google Maps veya Tatilsepeti' && k.tel !== 'Google Maps uzerinden' && k.tel !== 'yerel araciliklarla' && k.tel !== 'safranbolu.com veya yerel' && k.tel !== 'Tatilsepeti veya Google Maps' && k.tel !== 'Google'dan ara' ? '<span class="place-tel">' + k.tel + '</span>' : '')
+            + '<span class="place-fiyat">' + k.fiyat + '</span>'
+            + '</div>'
+            + '</div>';
+    }).join('');
+    html += '</div>';
+    
+    // Yemek
+    html += '<div class="places-section">';
+    html += '<div class="places-title">Nerede Yenir</div>';
+    html += p.yemek.map(function(y) {
+        return '<div class="place-card">'
+            + '<div class="place-card-top">'
+            + '<span class="place-name">' + y.isim + '</span>'
+            + '<span class="place-tur">' + y.tur + '</span>'
+            + '<span class="place-puan">' + y.puan + '</span>'
+            + '</div>'
+            + '<div class="place-adres">' + y.adres + '</div>'
+            + '<div class="place-yorum">' + y.yorum + '</div>'
+            + '<div class="place-onerilen">Onerilir: ' + y.onerilen + '</div>'
+            + '</div>';
+    }).join('');
+    html += '</div>';
+    
+    // Gezilecek
+    html += '<div class="places-section">';
+    html += '<div class="places-title">Gezilecek Yerler</div>';
+    html += p.gezilecek.map(function(g) {
+        return '<div class="place-card">'
+            + '<div class="place-card-top">'
+            + '<span class="place-name">' + g.isim + '</span>'
+            + '<span class="place-tur">' + g.tur + '</span>'
+            + '</div>'
+            + '<div class="place-yorum">' + g.bilgi + '</div>'
+            + '<div class="place-ipucu">Ipucu: ' + g.ipucu + '</div>'
+            + '</div>';
+    }).join('');
+    html += '</div>';
+    
+    return html;
+}
+</script>
+</body>
+</html>
